@@ -94,6 +94,37 @@
             $selCount = $allMatching ? $selectableTotal : count($selected);
         @endphp
         @if($canWhatsapp || $canEmail)
+            {{-- Pick tenants from a dropdown list (searchable, several at once) --}}
+            <div class="relative max-w-md" x-data="{ open: false, q: '' }" x-on:keydown.escape="open = false" x-on:click.outside="open = false">
+                <button type="button" x-on:click="open = !open" x-bind:aria-expanded="open.toString()" aria-haspopup="listbox"
+                        class="flex w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm hover:bg-gray-50 focus:border-brand focus:ring-brand">
+                    <span>{{ $allMatching ? 'All '.number_format($selCount).' matching selected' : (count($selected) > 0 ? count($selected).' '.\Illuminate\Support\Str::plural('tenant', count($selected)).' selected' : 'Select tenants…') }}</span>
+                    <svg class="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg">
+                    <div class="border-b border-gray-100 p-2">
+                        <label for="tl-pick-search" class="sr-only">Find a tenant in this list</label>
+                        <input id="tl-pick-search" type="search" x-model="q" placeholder="Find a tenant…" autocomplete="off"
+                               class="block w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">
+                    </div>
+                    <ul class="max-h-64 overflow-y-auto py-1" role="listbox" aria-multiselectable="true" aria-label="Tenants">
+                        @foreach($pickable->take(\App\Livewire\Tenants\TenantList::PICKER_LIMIT) as $p)
+                            <li wire:key="pick-{{ $p->id }}" data-label="{{ strtolower($p->name.' '.$p->platform->name) }}"
+                                x-show="q === '' || $el.dataset.label.includes(q.toLowerCase())">
+                                <label class="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm hover:bg-gray-50">
+                                    <input type="checkbox" wire:model.live="selected" value="{{ $p->id }}" class="rounded border-gray-300 text-brand focus:ring-brand">
+                                    <span class="min-w-0 flex-1 truncate text-gray-900">{{ $p->name }}</span>
+                                    <span class="text-xs text-gray-500">{{ $p->platform->name }}</span>
+                                </label>
+                            </li>
+                        @endforeach
+                    </ul>
+                    @if($pickable->count() > \App\Livewire\Tenants\TenantList::PICKER_LIMIT)
+                        <p class="border-t border-gray-100 px-3 py-2 text-xs text-gray-500">Showing the first {{ \App\Livewire\Tenants\TenantList::PICKER_LIMIT }}. Use the filters above to narrow the list.</p>
+                    @endif
+                </div>
+            </div>
+
             @if($selCount > 0)
                 <div class="flex flex-wrap items-center gap-2 rounded-2xl border border-brand bg-brand-soft px-4 py-2.5" role="region" aria-label="Message the selected tenants">
                     <span class="text-sm font-medium text-gray-900" role="status">{{ number_format($selCount) }} {{ \Illuminate\Support\Str::plural('tenant', $selCount) }} selected{{ $allMatching ? ' (all matching the filters)' : '' }}</span>

@@ -29,6 +29,9 @@ class TenantList extends Component
     /** Most tenants one "Message these" action will take (keeps one click from creating a huge group). */
     public const MESSAGE_LIMIT = 1000;
 
+    /** Most tenants the pick-from-a-list dropdown shows (narrow with the filters beyond this). */
+    public const PICKER_LIMIT = 500;
+
     /** Sortable columns (anything else falls back to name). */
     private const SORTS = ['name', 'status', 'plan', 'last_active_at', 'trial_ends_at', 'remote_created_at'];
 
@@ -84,6 +87,12 @@ class TenantList extends Component
 
         $this->resetPage();
         $this->clearSelection();
+    }
+
+    /** Picking tenants one by one (rows or dropdown) replaces an "all matching" choice. */
+    public function updatedSelected(): void
+    {
+        $this->allMatching = false;
     }
 
     public function sortBy(string $column): void
@@ -199,6 +208,8 @@ class TenantList extends Component
             'platforms' => Platform::query()
                 ->withCount(['tenants as live_count' => fn (Builder $q) => $q->whereNull('removed_remote_at')])
                 ->orderBy('name')->get(['id', 'name']),
+            'pickable' => $this->filtered()->whereNull('removed_remote_at')->with('platform:id,name')
+                ->orderBy('name')->orderBy('id')->limit(self::PICKER_LIMIT + 1)->get(['id', 'platform_id', 'name']),
             'plans' => $this->availablePlans(),
             'statuses' => [...PlatformTenant::STATUSES, PlatformTenant::STATUS_UNKNOWN],
             'tz' => (string) config('app.business_timezone'),

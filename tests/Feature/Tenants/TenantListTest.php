@@ -50,6 +50,26 @@ final class TenantListTest extends TestCase
         }
     }
 
+    public function test_the_dropdown_lists_live_tenants_and_picking_several_selects_them(): void
+    {
+        $estate = Platform::factory()->create(['name' => 'Estate']);
+        $a = $this->tenant($estate, 'Palm Estate');
+        $b = $this->tenant($estate, 'Cedar Estate');
+        $this->tenant($estate, 'Gone Estate', ['removed_remote_at' => now()]);
+
+        $this->page()
+            ->assertSee('Select tenants…')
+            ->assertSeeInOrder(['Cedar Estate', 'Palm Estate'])
+            ->assertViewHas('pickable', fn ($rows) => $rows->pluck('name')->all() === ['Cedar Estate', 'Palm Estate']);
+
+        $this->page()
+            ->call('selectAllMatching')
+            ->assertSet('allMatching', true)
+            ->set('selected', [$a->id, $b->id])
+            ->assertSet('allMatching', false)
+            ->assertSee('2 tenants selected');
+    }
+
     public function test_it_lists_tenants_with_per_platform_counts(): void
     {
         $estate = Platform::factory()->create(['name' => 'Estate']);
@@ -132,7 +152,10 @@ final class TenantListTest extends TestCase
             $this->tenant($p, sprintf('Tenant %02d', $i));
         }
 
-        $this->page()->assertSee('Tenant 25')->assertDontSee('Tenant 26')->assertSee('30 tenants');
+        // The table shows 25 per page; the dropdown still offers all 30 to pick from.
+        $this->page()->assertSee('30 tenants')
+            ->assertViewHas('tenants', fn ($rows) => $rows->count() === 25 && $rows->total() === 30)
+            ->assertViewHas('pickable', fn ($rows) => $rows->count() === 30);
     }
 
     public function test_the_side_panel_shows_the_profile_and_escapes_everything(): void
