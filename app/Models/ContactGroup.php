@@ -14,6 +14,8 @@ class ContactGroup extends Model
 
     protected $fillable = [
         'user_id',
+        'managed_platform_id',
+        'managed_key',
         'name',
         'description',
         'contact_count',
@@ -27,6 +29,21 @@ class ContactGroup extends Model
     public function contacts(): BelongsToMany
     {
         return $this->belongsToMany(Contact::class, 'contact_group', 'group_id', 'contact_id');
+    }
+
+    /**
+     * The id of a group the signed-in user may see (the per-owner visibility scope applies), or null. Lets a page accept
+     * `?group=ID` without trusting it: an id the person cannot see, or garbage, simply preselects nothing.
+     */
+    public static function visibleIdOrNull(mixed $value): ?int
+    {
+        if (! is_scalar($value) || ! ctype_digit((string) $value) || (string) $value === '') {
+            return null;
+        }
+
+        $id = static::query()->whereKey((int) $value)->value('id');
+
+        return $id === null ? null : (int) $id;
     }
 
     public function getContactCountAttribute($value): int

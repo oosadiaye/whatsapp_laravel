@@ -134,7 +134,7 @@
                         @foreach($groups as $group)
                         <label class="flex items-center rounded-lg border p-4 hover:bg-gray-50">
                             <input type="checkbox" name="groups[]" value="{{ $group->id }}"
-                                   {{ in_array($group->id, old('groups', [])) ? 'checked' : '' }}
+                                   {{ in_array($group->id, old('groups', $selectedGroupIds ?? [])) ? 'checked' : '' }}
                                    class="rounded border-gray-300 text-brand-text focus:ring-brand">
                             <span class="ml-3">
                                 <span class="font-medium text-gray-900">{{ $group->name }}</span>

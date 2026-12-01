@@ -97,3 +97,16 @@ Schedule::command('google:sync')
     ->everyTenMinutes()
     ->withoutOverlapping()
     ->onOneServer();
+
+// Tenants module: pull each connected platform's tenant feed. Ticks every minute; the command starts only the platforms
+// that are due by their own interval. A no-op until a platform is connected.
+Schedule::command('platforms:sync')
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Nightly complete pass: also notices tenants deleted on a platform (they are marked removed, never erased).
+Schedule::command('platforms:sync --full')
+    ->dailyAt('03:30')
+    ->withoutOverlapping()
+    ->onOneServer();

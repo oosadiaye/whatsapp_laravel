@@ -12,6 +12,7 @@ use App\Services\EmailCampaignService;
 use App\Support\EmailTemplateLibrary;
 use App\Support\MailConfig;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -30,10 +31,12 @@ class EmailCampaignController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('email-campaigns.create', [
             'groups' => ContactGroup::all(),
+            // ?group=ID (e.g. from the Tenants list): pre-tick that group if the person may see it.
+            'selectedGroupIds' => array_filter([ContactGroup::visibleIdOrNull($request->query('group'))]),
             'templates' => EmailTemplateLibrary::all(),
             'savedTemplates' => EmailTemplate::latest()->get(['id', 'name', 'body_html']),
             'preselectHtml' => $this->preselectHtml(),

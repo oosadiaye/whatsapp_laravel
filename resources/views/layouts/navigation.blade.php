@@ -272,6 +272,27 @@
                 </div>
             @endcan
 
+            {{-- Section: Tenants (the tenants of your other SaaS platforms) --}}
+            @can('tenants.view')
+                <div>
+                    <h3 class="px-3 mb-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider">{{ __('Tenants') }}</h3>
+                    <div class="space-y-1">
+                        <x-sidebar-link :href="route('tenants.index')" :active="request()->routeIs('tenants.index')">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
+                            </svg>
+                            {{ __('All tenants') }}
+                        </x-sidebar-link>
+                        <x-sidebar-link :href="route('tenants.platforms')" :active="request()->routeIs('tenants.platforms')">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/>
+                            </svg>
+                            {{ __('Platforms') }}
+                        </x-sidebar-link>
+                    </div>
+                </div>
+            @endcan
+
             {{-- Section: Tasks (Trello-style board) --}}
             @can('tasks.view')
                 <div>

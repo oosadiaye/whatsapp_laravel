@@ -23,6 +23,7 @@ use App\Http\Controllers\LeadSourceSettingsController;
 use App\Http\Controllers\MailboxController;
 use App\Http\Controllers\MyTasksController;
 use App\Http\Controllers\GoogleCalendarController;
+use App\Http\Controllers\TenantController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MeetingResponseController;
 use App\Http\Controllers\MessageTemplateController;
@@ -389,6 +390,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:conversations.call')->group(function () {
         Route::post('/contacts/{contact}/call', [ContactController::class, 'startCall'])
             ->name('contacts.startCall');
+    });
+
+    // ─── Tenants (other SaaS platforms' tenants) ────────────────────────────
+    // Whole module gated on tenants.view; managing platforms needs tenants.manage, re-checked inside the Livewire actions.
+    Route::middleware('permission:tenants.view')->group(function () {
+        Route::get('/tenants', [TenantController::class, 'index'])->name('tenants.index');
+        Route::get('/tenants/platforms', [TenantController::class, 'platforms'])->name('tenants.platforms');
     });
 
     // ─── Meetings & calendar ────────────────────────────────────────────────

@@ -35,11 +35,13 @@ class CampaignController extends Controller
         return view('campaigns.index', ['campaigns' => $campaigns]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('campaigns.create', [
             // Shared: every group visible across the company.
             'groups' => ContactGroup::all(),
+            // ?group=ID (e.g. from the Tenants list): pre-tick that group if the person may see it.
+            'selectedGroupIds' => array_filter([ContactGroup::visibleIdOrNull($request->query('group'))]),
             // Single-instance app: one WhatsApp number, shown read-only. The
             // send-time number picker is gone — store() resolves the FK to the
             // primary instance.

@@ -1,5 +1,5 @@
 @php($campaign = $campaign ?? null)
-@php($selectedGroups = old('groups', $campaign?->contactGroups->pluck('id')->all() ?? []))
+@php($selectedGroups = old('groups', $campaign ? $campaign->contactGroups->pluck('id')->all() : ($selectedGroupIds ?? [])))
 <form method="POST" action="{{ $campaign ? route('email-campaigns.update', $campaign) : route('email-campaigns.store') }}"
       x-data="{ recurrence: '{{ old('recurrence', $campaign?->recurrence ?? 'none') }}', schedule: {{ old('scheduled_at', $campaign?->scheduled_at) ? 'true' : 'false' }}, busy: false }"
       @submit="busy = true"

@@ -168,6 +168,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'meetings.view',
             'meetings.create',
             'meetings.manage_all',
+
+            // Tenants module (other SaaS platforms' tenants). view = see the directory and message tenants through the
+            // existing campaign tools; manage = connect/edit/disconnect platforms and run syncs. Both are in
+            // $allPermissions (admin, manager) and excluded from the user role below; the agent allowlist omits them.
+            'tenants.view',
+            'tenants.manage',
         ];
 
         foreach ($perms as $perm) {
@@ -231,6 +237,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'conversations.view_all',
             // A workspace of their own: no seeing or editing other people's meetings.
             'meetings.manage_all',
+            // Other platforms' tenant data is a team-level view, not part of a personal workspace.
+            'tenants.view',
+            'tenants.manage',
         ]));
 
         // Agent (support staff): contacts + assigned conversations only.
