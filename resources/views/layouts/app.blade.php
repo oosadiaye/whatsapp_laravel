@@ -107,9 +107,12 @@
             on mobile the sidebar overlays via z-index and pl-0 keeps content full-width.
         --}}
 
-        @include('layouts.navigation')
+        @unless($attributes->has('bare'))
+            @include('layouts.navigation')
+        @endunless
 
-        <div class="lg:pl-64 min-h-screen flex flex-col">
+        {{-- `bare` (the home screen) has no sidebar, so no offset for it either. --}}
+        <div class="{{ $attributes->has('bare') ? '' : 'lg:pl-64 ' }}min-h-screen flex flex-col">
 
             {{-- Real-time UX layer (call banner + ringtone + notifications).
                  Mounted INSIDE the lg:pl-64 wrapper — earlier we had it at <body>
@@ -160,15 +163,25 @@
 
             {{-- Topbar — sticky, holds mobile hamburger + page heading slot --}}
             <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-gray-200 h-16 flex items-center px-4 sm:px-6 lg:px-8 gap-3">
-                {{-- Mobile hamburger — fires the sidebar's open event --}}
-                <button x-data
-                        @click="$dispatch('open-sidebar')"
-                        class="lg:hidden p-2 -ml-2 text-gray-500 hover:text-gray-700 rounded-md hover:bg-gray-100"
-                        aria-label="Open sidebar">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                </button>
+                @unless($attributes->has('bare'))
+                    {{-- Mobile hamburger — fires the sidebar's open event --}}
+                    <button x-data
+                            @click="$dispatch('open-sidebar')"
+                            class="lg:hidden p-2 -ml-2 text-gray-500 hover:text-gray-700 rounded-md hover:bg-gray-100"
+                            aria-label="Open sidebar">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+
+                    {{-- Back to the home screen (all modules). Alt+H does the same from anywhere. --}}
+                    <a href="{{ route('home') }}" wire:navigate x-data
+                       @keydown.alt.h.window.prevent="Livewire.navigate('{{ route('home') }}')"
+                       class="inline-flex items-center justify-center w-10 h-10 -ml-1 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                       aria-label="{{ __('All modules') }}" title="{{ __('All modules (Alt+H)') }}">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg>
+                    </a>
+                @endunless
 
                 {{-- Page heading slot. bq-page-title applies the Enterprise-Modern
                      display face (Bricolage Grotesque) to every page's title, app-wide. --}}

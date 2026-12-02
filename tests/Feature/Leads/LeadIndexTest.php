@@ -81,12 +81,14 @@ final class LeadIndexTest extends TestCase
 
     public function test_sidebar_shows_the_leads_section_to_managers_only(): void
     {
-        $this->as('manager')->get(route('dashboard'))
+        // Managers get a Leads tile on the home screen, and the Leads module's sidebar lists all its pages.
+        $this->as('manager')->get(route('home'))->assertSee(route('leads.index'), false);
+        $this->as('manager')->get(route('leads.index'))
             ->assertSee(route('leads.index'), false)
             ->assertSee(route('lead-profiles.index'), false)
             ->assertSee(route('lead-sources.index'), false);
 
-        $this->as('agent')->get(route('dashboard'))
+        $this->as('agent')->get(route('home'))
             ->assertDontSee(route('leads.index'), false)
             ->assertDontSee(route('lead-profiles.index'), false);
     }

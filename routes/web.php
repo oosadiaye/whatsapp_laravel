@@ -39,7 +39,7 @@ use App\Http\Controllers\VoicemailController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect()->route('dashboard');
+    return redirect()->route('home');
 });
 
 // Provider webhooks — unauthenticated by nature, so hardened with an abuse
@@ -113,7 +113,8 @@ Route::post('/email/lead-unsubscribe/{lead}', [\App\Http\Controllers\LeadUnsubsc
 // Authenticated routes — role/permission gates per resource group
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Dashboard + profile — anyone logged in
+    // Home screen (the module tiles), dashboard + profile — anyone logged in
+    Route::get('/home', \App\Http\Controllers\HomeController::class)->name('home');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

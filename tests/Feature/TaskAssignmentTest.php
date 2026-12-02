@@ -321,10 +321,14 @@ final class TaskAssignmentTest extends TestCase
         $this->makeTask($board, $a)->assignees()->attach($b->id);
         $this->makeTask($board, $a, 'done')->assignees()->attach($b->id);
 
-        $html = $this->actingAs($b)->get(route('dashboard'))->getContent();
+        // Inside the Tasks module the sidebar carries the count on "My tasks" (done tasks are not counted)...
+        $html = $this->actingAs($b)->get(route('tasks.mine'))->getContent();
 
         $this->assertStringContainsString(route('tasks.mine'), $html);
         $this->assertMatchesRegularExpression('/My tasks[\s\S]{0,300}>\s*1\s*</', $html);
+
+        // ...and the Tasks tile on the home screen shows the same number.
+        $this->actingAs($b)->get(route('home'))->assertSee('aria-label="1 open"', false);
     }
 
     public function test_the_dashboard_needs_you_panel_counts_tasks_assigned_to_me(): void

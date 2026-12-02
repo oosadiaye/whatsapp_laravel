@@ -72,6 +72,38 @@
     --shadow-lg: 0 20px 50px rgb(0 0 0 / 0.6);
 }
 
+/* ── App tiles (home screen) ─────────────────────────────────────────────────
+   One hue per module so the home screen is scannable at a glance. Every hue is dark enough for a white icon
+   to clear 3:1 (WCAG non-text contrast) in both themes. The colour only identifies the module; it never
+   carries status. Used through .app-tile--<hue>, set by app/Support/Navigation/AppModules.php. */
+:root {
+    --app-indigo: 49 46 129;
+    --app-green: 22 163 74;
+    --app-teal: 13 148 136;
+    --app-blue: 37 99 235;
+    --app-violet: 124 58 237;
+    --app-orange: 217 78 10;
+    --app-rose: 190 24 93;
+    --app-amber: 180 83 9;
+    --app-cyan: 14 116 144;
+    --app-pink: 192 38 211;
+    --app-slate: 71 85 105;
+    --app-steel: 100 116 139;
+}
+
+.app-tile--indigo { background-color: rgb(var(--app-indigo)); }
+.app-tile--green { background-color: rgb(var(--app-green)); }
+.app-tile--teal { background-color: rgb(var(--app-teal)); }
+.app-tile--blue { background-color: rgb(var(--app-blue)); }
+.app-tile--violet { background-color: rgb(var(--app-violet)); }
+.app-tile--orange { background-color: rgb(var(--app-orange)); }
+.app-tile--rose { background-color: rgb(var(--app-rose)); }
+.app-tile--amber { background-color: rgb(var(--app-amber)); }
+.app-tile--cyan { background-color: rgb(var(--app-cyan)); }
+.app-tile--pink { background-color: rgb(var(--app-pink)); }
+.app-tile--slate { background-color: rgb(var(--app-slate)); }
+.app-tile--steel { background-color: rgb(var(--app-steel)); }
+
 @layer base {
     *,
     ::before,
