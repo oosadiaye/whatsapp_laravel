@@ -93,6 +93,17 @@ final class HomeScreenTest extends TestCase
             ->assertDontSee('href="'.route('users.index').'"', false);
     }
 
+    public function test_the_launch_icon_is_multicoloured_in_the_top_bar_and_the_sidebar(): void
+    {
+        $html = $this->actingAs($this->userWithRole('admin'))->get(route('tenants.index'))->getContent();
+
+        // Two launch icons (top bar + sidebar), nine dots each, drawn from the tile colours.
+        $this->assertSame(18, substr_count($html, 'fill: rgb(var(--app-'));
+        foreach (['green', 'blue', 'violet', 'orange', 'rose', 'amber', 'cyan', 'pink', 'teal'] as $hue) {
+            $this->assertStringContainsString('rgb(var(--app-'.$hue.'))', $html);
+        }
+    }
+
     public function test_the_current_page_is_highlighted_in_its_modules_sidebar(): void
     {
         $this->actingAs($this->userWithRole('admin'))->get(route('tenants.platforms'))

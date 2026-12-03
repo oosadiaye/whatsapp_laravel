@@ -179,7 +179,7 @@
                        @keydown.alt.h.window.prevent="Livewire.navigate('{{ route('home') }}')"
                        class="inline-flex items-center justify-center w-10 h-10 -ml-1 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                        aria-label="{{ __('All modules') }}" title="{{ __('All modules (Alt+H)') }}">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg>
+                        <x-launcher-icon class="w-6 h-6" />
                     </a>
                 @endunless
 

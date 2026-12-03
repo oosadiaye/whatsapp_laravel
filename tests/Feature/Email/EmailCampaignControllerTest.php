@@ -77,16 +77,59 @@ class EmailCampaignControllerTest extends TestCase
             ->assertSee('Newsletter');
     }
 
-    public function test_the_index_showcases_the_starter_templates(): void
+    public function test_the_campaigns_page_lists_campaigns_not_templates_and_the_templates_page_shows_the_designs(): void
     {
-        // The templates must be visible from the Email landing page, not only
-        // buried inside the create form.
-        $this->actingAs($this->admin)
-            ->get(route('email-campaigns.index'))
+        EmailCampaign::create(['user_id' => $this->admin->id, 'name' => 'Spring sale', 'subject' => 'Hello', 'body_html' => '<p>x</p>', 'status' => EmailCampaign::STATUS_DRAFT]);
+
+        // Campaigns page: the campaign list only, no template gallery.
+        $this->actingAs($this->admin)->get(route('email-campaigns.index'))
             ->assertOk()
-            ->assertSee('Start from a beautiful template')
+            ->assertSee('Spring sale')
+            ->assertDontSee('Start from a beautiful template');
+
+        // Templates page: the designs live here.
+        $this->actingAs($this->admin)->get(route('email-templates.index'))
+            ->assertOk()
+            ->assertSee('Start from a beautiful design')
             ->assertSee('Promotion')
-            ->assertSee('Welcome');
+            ->assertDontSee('Spring sale');
+    }
+
+    private function campaignNamed(string $name, string $status = EmailCampaign::STATUS_DRAFT, string $subject = 'Subject', ?string $createdAt = null): EmailCampaign
+    {
+        $campaign = EmailCampaign::create(['user_id' => $this->admin->id, 'name' => $name, 'subject' => $subject, 'body_html' => '<p>x</p>', 'status' => $status]);
+        if ($createdAt !== null) {
+            $campaign->forceFill(['created_at' => $createdAt])->saveQuietly();
+        }
+
+        return $campaign;
+    }
+
+    public function test_the_campaign_list_filters_by_search_status_and_date(): void
+    {
+        $this->campaignNamed('Black Friday', EmailCampaign::STATUS_SENT, 'Big deals', '2026-11-20 10:00:00');
+        $this->campaignNamed('Welcome series', EmailCampaign::STATUS_DRAFT, 'Hi there', '2026-10-01 10:00:00');
+        $this->campaignNamed('Newsletter', EmailCampaign::STATUS_SENT, 'Black belt tips', '2026-11-25 10:00:00');
+        $names = fn (array $q) => $this->actingAs($this->admin)->get(route('email-campaigns.index', $q))->assertOk();
+
+        // Search matches the name or the subject.
+        $names(['q' => 'black'])->assertSee('Black Friday')->assertSee('Newsletter')->assertDontSee('Welcome series');
+        // Status.
+        $names(['status' => 'draft'])->assertSee('Welcome series')->assertDontSee('Black Friday')->assertDontSee('Newsletter');
+        // Created-date range (inclusive of the last day).
+        $names(['from' => '2026-11-01', 'to' => '2026-11-20'])->assertSee('Black Friday')->assertDontSee('Newsletter')->assertDontSee('Welcome series');
+        // Filters combine, and an empty result says so.
+        $names(['q' => 'black', 'status' => 'draft'])->assertSee('No campaigns match these filters');
+    }
+
+    public function test_search_treats_wildcards_literally_and_rejects_bad_filter_values(): void
+    {
+        $this->campaignNamed('Plain name');
+        $this->campaignNamed('50% off');
+
+        $this->actingAs($this->admin)->get(route('email-campaigns.index', ['q' => '%']))->assertOk()->assertSee('50% off')->assertDontSee('Plain name');
+        $this->actingAs($this->admin)->get(route('email-campaigns.index', ['status' => 'nonsense']))->assertSessionHasErrors('status');
+        $this->actingAs($this->admin)->get(route('email-campaigns.index', ['from' => '2026-12-31', 'to' => '2026-01-01']))->assertSessionHasErrors('to');
     }
 
     public function test_create_preloads_the_body_from_a_template_query(): void

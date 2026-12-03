@@ -18,28 +18,42 @@
     <div class="py-6 max-w-6xl mx-auto sm:px-6 lg:px-8">
         {{-- Flash messages are rendered once by the app layout; no in-page duplicate. --}}
 
-        @can('email.create')
-            @if(! empty($templates ?? []))
-                <div class="mb-8">
-                    <h3 class="text-sm font-semibold text-gray-700 mb-1">{{ __('Start from a beautiful template') }}</h3>
-                    <p class="text-xs text-gray-500 mb-3">{{ __('Pick a design to open the composer pre-filled — then make it yours.') }}</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        @foreach($templates as $tpl)
-                            <a href="{{ route('email-campaigns.create', ['template' => $tpl['key']]) }}"
-                               class="group rounded-xl border border-gray-200 bg-white overflow-hidden hover:border-gray-300 hover:shadow-md transition focus:outline-none focus:ring-2 focus:ring-indigo-400">
-                                <span class="block h-16 relative" style="background: {{ $tpl['accent'] }}">
-                                    <span class="absolute inset-0 grid place-items-center text-white/90 text-2xl font-black tracking-tight">{{ mb_substr($tpl['name'], 0, 1) }}</span>
-                                </span>
-                                <span class="block px-3 py-2.5">
-                                    <span class="block text-sm font-semibold text-gray-800">{{ $tpl['name'] }}</span>
-                                    <span class="block text-[11px] text-gray-500 mt-0.5 leading-snug">{{ $tpl['description'] }}</span>
-                                </span>
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-        @endcan
+        {{-- Filters: search by name or subject, status, created date. A plain GET form, so a filtered view can be bookmarked or shared. --}}
+        <form method="GET" action="{{ route('email-campaigns.index') }}" class="mb-4 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6" role="search" aria-label="{{ __('Filter campaigns') }}">
+            <div class="lg:col-span-2">
+                <label for="ec-q" class="block text-xs font-bold uppercase tracking-wide text-gray-500">{{ __('Search') }}</label>
+                <input id="ec-q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="100" placeholder="{{ __('Name or subject') }}" autocomplete="off"
+                       class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+            </div>
+            <div>
+                <label for="ec-status" class="block text-xs font-bold uppercase tracking-wide text-gray-500">{{ __('Status') }}</label>
+                <select id="ec-status" name="status" class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+                    <option value="">{{ __('Any') }}</option>
+                    @foreach($statuses as $s)
+                        <option value="{{ $s }}" @selected(($filters['status'] ?? '') === $s)>{{ ucfirst($s) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="ec-from" class="block text-xs font-bold uppercase tracking-wide text-gray-500">{{ __('Created from') }}</label>
+                <input id="ec-from" type="date" name="from" value="{{ $filters['from'] ?? '' }}"
+                       class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+            </div>
+            <div>
+                <label for="ec-to" class="block text-xs font-bold uppercase tracking-wide text-gray-500">{{ __('Created to') }}</label>
+                <input id="ec-to" type="date" name="to" value="{{ $filters['to'] ?? '' }}"
+                       class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+            </div>
+            <div class="flex items-end gap-3">
+                <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:bg-brand-hover">{{ __('Filter') }}</button>
+                @if($hasFilters)
+                    <a href="{{ route('email-campaigns.index') }}" class="text-sm font-medium text-brand-text underline">{{ __('Clear') }}</a>
+                @endif
+            </div>
+            <p class="text-sm text-gray-500 sm:col-span-2 lg:col-span-6" role="status">
+                {{ number_format($campaigns->total()) }} {{ \Illuminate\Support\Str::plural('campaign', $campaigns->total()) }}{{ $hasFilters ? ' '.($campaigns->total() === 1 ? __('matches these filters') : __('match these filters')) : '' }}
+            </p>
+        </form>
 
         @php
             $statusMeta = [
@@ -75,8 +89,13 @@
                     </a>
                 @empty
                     <div class="px-5 py-16 text-center text-sm text-gray-500">
-                        {{ __('No email campaigns yet.') }}
-                        @can('email.create')<a href="{{ route('email-campaigns.create') }}" class="text-indigo-600 font-semibold hover:underline">{{ __('Create one') }}</a>.@endcan
+                        @if($hasFilters)
+                            {{ __('No campaigns match these filters.') }}
+                            <a href="{{ route('email-campaigns.index') }}" class="text-indigo-600 font-semibold hover:underline">{{ __('Clear filters') }}</a>
+                        @else
+                            {{ __('No email campaigns yet.') }}
+                            @can('email.create')<a href="{{ route('email-campaigns.create') }}" class="text-indigo-600 font-semibold hover:underline">{{ __('Create one') }}</a>.@endcan
+                        @endif
                     </div>
                 @endforelse
             </div>

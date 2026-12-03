@@ -23,12 +23,48 @@ class EmailCampaignController extends Controller
 {
     public function __construct(private readonly EmailCampaignService $service) {}
 
-    public function index(): View
+    /** Statuses a campaign can be filtered by (the full lifecycle). */
+    public const FILTER_STATUSES = [
+        EmailCampaign::STATUS_DRAFT, EmailCampaign::STATUS_SCHEDULED, EmailCampaign::STATUS_QUEUED,
+        EmailCampaign::STATUS_SENDING, EmailCampaign::STATUS_SENT, EmailCampaign::STATUS_PAUSED,
+        EmailCampaign::STATUS_FAILED, EmailCampaign::STATUS_CANCELLED,
+    ];
+
+    /** Every campaign, newest first, narrowed by ?q= (name or subject), ?status= and ?from= / ?to= (created date). */
+    public function index(Request $request): View
     {
-        return view('email-campaigns.index', [
-            'campaigns' => EmailCampaign::latest()->paginate(20),
-            'templates' => EmailTemplateLibrary::catalogue(),
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'string', 'in:'.implode(',', self::FILTER_STATUSES)],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
+
+        $campaigns = EmailCampaign::query()
+            ->when(filled($filters['q'] ?? null), function ($query) use ($filters): void {
+                // The person's % and _ are literal; '!' is an explicit escape so MySQL and SQLite agree.
+                $like = '%'.preg_replace('/([!%_])/', '!$1', trim($filters['q'])).'%';
+                $query->where(fn ($q) => $q->whereRaw("name LIKE ? ESCAPE '!'", [$like])->orWhereRaw("subject LIKE ? ESCAPE '!'", [$like]));
+            })
+            ->when(filled($filters['status'] ?? null), fn ($query) => $query->where('status', $filters['status']))
+            ->when(filled($filters['from'] ?? null), fn ($query) => $query->where('created_at', '>=', $this->dayStart($filters['from'])))
+            ->when(filled($filters['to'] ?? null), fn ($query) => $query->where('created_at', '<', $this->dayStart($filters['to'])->addDay()))
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('email-campaigns.index', [
+            'campaigns' => $campaigns,
+            'statuses' => self::FILTER_STATUSES,
+            'filters' => $filters,
+            'hasFilters' => array_filter($filters, fn ($v) => filled($v)) !== [],
+        ]);
+    }
+
+    /** Start of a calendar day in the business timezone, as a UTC moment (created_at is stored in UTC). */
+    private function dayStart(string $date): \Illuminate\Support\Carbon
+    {
+        return \Illuminate\Support\Carbon::createFromFormat('Y-m-d', $date, config('app.business_timezone'))->startOfDay()->utc();
     }
 
     public function create(Request $request): View

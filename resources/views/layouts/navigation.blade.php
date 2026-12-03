@@ -55,7 +55,7 @@
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4" aria-label="{{ $navModule ? $navModule->label : __('Modules') }}">
             <a href="{{ route('home') }}" wire:navigate
                class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg>
+                <x-launcher-icon />
                 {{ __('All modules') }}
             </a>
 
