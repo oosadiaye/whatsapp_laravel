@@ -99,6 +99,8 @@ class SettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            // Shown as the application name in the top bar and sidebar.
+            'app_name' => ['nullable', 'string', 'max:60'],
             'default_rate_per_minute' => ['nullable', 'integer', 'min:1', 'max:60'],
             'default_delay_min' => ['nullable', 'integer', 'min:1', 'max:30'],
             'default_delay_max' => ['nullable', 'integer', 'min:1', 'max:60'],

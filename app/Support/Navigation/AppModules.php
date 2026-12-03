@@ -130,6 +130,7 @@ final class AppModules
                 new NavPage(__('My tasks'), 'tasks.mine', self::CHECK, ['tasks.view'], ['tasks.mine'], 'tasks-open'),
                 new NavPage(__('Board'), 'tasks.index', self::CLIPBOARD, ['tasks.view'], ['tasks.index', 'boards.*']),
                 new NavPage(__('All Boards'), 'boards.index', self::BOARDS, ['tasks.view']),
+                new NavPage(__('Team report'), 'tasks.report', self::CHART, ['tasks.report'], ['tasks.report*']),
                 // Nested under tasks.view in the old sidebar: it needs both.
                 new NavPage(__('Statuses'), 'task-statuses.index', self::BARS, ['tasks.status.manage'], ['task-statuses.*'], alsoRequires: ['tasks.view']),
             ], ['tasks.*']),

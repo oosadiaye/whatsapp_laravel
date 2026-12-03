@@ -1,4 +1,4 @@
-<div x-data="{ open: false }" class="relative mb-2">
+<div x-data="{ open: false }" class="relative {{ $below ? '' : 'mb-2' }}">
     {{-- Trigger: colored dot + status label + chevron --}}
     <button type="button"
             @click="open = !open"
@@ -17,14 +17,14 @@
             @else Away @endif
         </span>
         <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-             :class="open ? 'rotate-180' : ''">
+             :class="{{ $below ? '(open ? \'\' : \'rotate-180\')' : '(open ? \'rotate-180\' : \'\')' }}">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
         </svg>
     </button>
 
     {{-- Dropdown menu --}}
     <div x-show="open" x-cloak x-transition
-         class="absolute bottom-full left-0 right-0 mb-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-10">
+         class="absolute {{ $below ? 'top-full mt-1' : 'bottom-full mb-1' }} left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-10">
         <button type="button"
                 wire:click="setStatus('{{ \App\Models\User::PRESENCE_AVAILABLE }}')"
                 @click="open = false"

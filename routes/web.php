@@ -3,6 +3,7 @@
 use App\Http\Controllers\AfricasTalkingWebhookController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BoardReportController;
+use App\Http\Controllers\TeamTaskReportController;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CloudWebhookController;
@@ -450,6 +451,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:tasks.report')->group(function () {
         Route::get('/boards/{board}/report', [BoardReportController::class, 'show'])->name('boards.report');
         Route::get('/boards/{board}/report/export', [BoardReportController::class, 'export'])->name('boards.report.export');
+        // Team-wide: every person's cards by status across all boards.
+        Route::get('/tasks/report', [TeamTaskReportController::class, 'show'])->name('tasks.report');
+        Route::get('/tasks/report/export', [TeamTaskReportController::class, 'export'])->name('tasks.report.export');
     });
     Route::middleware('permission:tasks.delete')->group(function () {
         // Archiving and deleting both take tasks.delete: archiving hides shared

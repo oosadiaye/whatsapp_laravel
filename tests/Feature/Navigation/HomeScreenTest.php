@@ -32,6 +32,17 @@ final class HomeScreenTest extends TestCase
         $this->get(route('home'))->assertRedirect(route('login'));
     }
 
+    public function test_the_app_name_from_admin_settings_titles_the_home_screen_and_sidebar(): void
+    {
+        $admin = $this->userWithRole('admin');
+
+        // Saved through the real Settings form, which used to drop this field.
+        $this->actingAs($admin)->put(route('settings.update'), ['app_name' => 'Acme Hub'])->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)->get(route('home'))->assertOk()->assertSee('Acme Hub')->assertDontSee('>Apps<', false);
+        $this->actingAs($admin)->get(route('tasks.mine'))->assertOk()->assertSee('Acme Hub');
+    }
+
     public function test_the_root_address_lands_on_the_home_screen(): void
     {
         $this->get('/')->assertRedirect(route('home'));

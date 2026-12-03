@@ -35,7 +35,7 @@
                 <span class="grid place-items-center w-9 h-9 rounded-xl bg-brand text-brand-ink">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
                 </span>
-                <span class="font-display font-bold text-xl text-gray-900">BlastIQ</span>
+                <span class="font-display font-bold text-xl text-gray-900">{{ \App\Models\Setting::get('app_name') ?: config('app.name') }}</span>
             </a>
 
             {{-- Mobile close button --}}

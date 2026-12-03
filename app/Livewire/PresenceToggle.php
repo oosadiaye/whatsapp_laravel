@@ -6,6 +6,7 @@ namespace App\Livewire;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -27,8 +28,13 @@ class PresenceToggle extends Component
 {
     public string $status = User::PRESENCE_AVAILABLE;
 
-    public function mount(): void
+    /** Open the menu downward (for a toggle in the top bar); the sidebar's one sits at the bottom and opens upward. */
+    #[Locked]
+    public bool $below = false;
+
+    public function mount(bool $below = false): void
     {
+        $this->below = $below;
         $this->status = Auth::user()->presence_status ?? User::PRESENCE_AVAILABLE;
     }
 

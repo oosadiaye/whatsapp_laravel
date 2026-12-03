@@ -7,7 +7,18 @@
 {{-- Home screen: one tile per module. The sidebar is hidden here (bare): the tiles ARE the navigation. --}}
 <x-app-layout bare>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ __('Apps') }}</h2>
+        {{-- The sidebar (profile menu, status) is hidden on this screen, so those live up here, next to the theme toggle. --}}
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ \App\Models\Setting::get('app_name') ?: config('app.name') }}</h2>
+            <div class="flex items-center gap-1 text-sm font-normal">
+                <div class="w-36"><livewire:presence-toggle :below="true" /></div>
+                <a href="{{ route('profile.edit') }}" wire:navigate class="hidden rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-100 sm:inline-flex">{{ __('Profile') }}</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="rounded-lg px-3 py-2 text-red-600 hover:bg-red-50">{{ __('Sign out') }}</button>
+                </form>
+            </div>
+        </div>
     </x-slot>
 
     <div class="mx-auto flex min-h-[calc(100vh-4rem)] max-w-5xl flex-col px-4 py-8 sm:px-6 lg:px-8"
@@ -60,17 +71,5 @@
 
         <p x-show="q.trim() !== '' && ![...$refs.grid.querySelectorAll('[data-tile]')].some(t => t.style.display !== 'none')" x-cloak
            class="mt-10 text-center text-sm text-gray-500">{{ __('Nothing matches that.') }}</p>
-
-        {{-- The sidebar (with the profile menu and status) is hidden on this screen, so they live here. --}}
-        <div class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-12">
-            <div class="w-48"><livewire:presence-toggle /></div>
-            <div class="flex items-center gap-2 text-sm">
-                <a href="{{ route('profile.edit') }}" wire:navigate class="rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-100">{{ __('Profile') }}</a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="rounded-lg px-3 py-2 text-red-600 hover:bg-red-50">{{ __('Sign out') }}</button>
-                </form>
-            </div>
-        </div>
     </div>
 </x-app-layout>
