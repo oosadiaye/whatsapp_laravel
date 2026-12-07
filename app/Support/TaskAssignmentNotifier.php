@@ -37,7 +37,16 @@ final class TaskAssignmentNotifier
             return false;
         }
 
-        Mail::to($assignee)->queue(new TaskAssignedMail($task, $task->board, $assigner?->name));
+        // The email is a courtesy; the card is already saved. A broken mail setup
+        // (e.g. MAIL_MAILER set to a host name) must not turn assigning someone
+        // into a 500 after the task exists — log it loudly and carry on.
+        try {
+            Mail::to($assignee)->queue(new TaskAssignedMail($task, $task->board, $assigner?->name));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
 
         return true;
     }

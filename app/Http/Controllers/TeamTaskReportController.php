@@ -61,10 +61,17 @@ class TeamTaskReportController extends Controller
     /** @return array{board?: ?int, from?: ?string, to?: ?string} */
     private function filters(Request $request): array
     {
-        return $request->validate([
+        $filters = $request->validate([
             'board' => ['nullable', 'integer', 'exists:boards,id'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
+
+        // Query strings arrive as strings; 'integer' validates but does not cast.
+        if (filled($filters['board'] ?? null)) {
+            $filters['board'] = (int) $filters['board'];
+        }
+
+        return $filters;
     }
 }

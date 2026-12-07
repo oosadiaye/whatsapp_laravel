@@ -149,6 +149,20 @@ class TeamTaskReportTest extends TestCase
         $this->actingAs($agent)->get(route('tasks.report'))->assertForbidden();
     }
 
+    public function test_the_board_filter_works_over_http(): void
+    {
+        // Regression: ?board=ID arrives as a string and crashed the ?int constructor (500).
+        $bob = User::factory()->create(['name' => 'Bob']);
+        $cy = User::factory()->create(['name' => 'Cy']);
+        $a = $this->board('A');
+        $this->card($a, 'todo', [$bob]);
+        $this->card($this->board('B'), 'todo', [$cy]);
+
+        $this->actingAs($this->admin)->get(route('tasks.report', ['board' => (string) $a->id]))
+            ->assertOk()->assertSee('Bob')->assertDontSee('>Cy<', false);
+        $this->actingAs($this->admin)->get(route('tasks.report.export', ['board' => (string) $a->id]))->assertOk();
+    }
+
     public function test_rejects_bad_filters_and_exports_csv(): void
     {
         $bob = User::factory()->create(['name' => '=HYPERLINK("x")']);

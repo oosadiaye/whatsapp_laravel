@@ -96,6 +96,20 @@ final class TaskAssignmentTest extends TestCase
         $this->create($a, $this->makeBoard($a), [$b->id])->assertSet('assigneeIds', []);
     }
 
+    public function test_a_broken_mail_setup_does_not_stop_a_task_being_created_and_assigned(): void
+    {
+        // Production had MAIL_MAILER set to a host name: "Mailer [mail.example.com] is not defined"
+        // was thrown after the card was saved, so creating an assigned task returned a 500.
+        config(['mail.default' => 'mail.example.com']);
+        $a = $this->makeUser();
+        $b = $this->makeUser('agent');
+
+        $this->create($a, $this->makeBoard($a), [$b->id])->assertHasNoErrors()->assertSet('assigneeIds', []);
+
+        $task = Task::where('title', 'Call the supplier')->firstOrFail();
+        $this->assertSame([$b->id], $task->assignees()->pluck('users.id')->all());
+    }
+
     public function test_a_task_without_assignees_still_works(): void
     {
         Mail::fake();
